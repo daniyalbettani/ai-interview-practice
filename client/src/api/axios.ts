@@ -1,0 +1,39 @@
+import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
+import type { ApiErrorResponse } from "../types";
+
+const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+// Shared Axios instance so every API call uses the same base URL and auth header
+const api = axios.create({
+  baseURL,
+});
+
+// Attach the saved JWT to every outgoing request if the user is logged in
+api.interceptors.request.use((config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Extracts a readable message from an Axios or unknown error
+export const getApiErrorMessage = (error: unknown, fallback = "Something went wrong"): string => {
+  if (error instanceof AxiosError) {
+    const data = error.response?.data as Partial<ApiErrorResponse> | undefined;
+    if (data && typeof data.message === "string" && data.message.trim()) {
+      return data.message;
+    }
+    if (error.message) {
+      return error.message;
+    }
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return fallback;
+};
+
+export default api;
