@@ -41,8 +41,12 @@ if (!geminiModel) {
 
 const app = express();
 
-// Restrict browser requests to the React frontend origin
-app.use(cors({ origin: clientUrl }));
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((url) => url.trim().replace(/\/+$/, ""));
+
+app.use(cors({ origin: allowedOrigins }));
+
 // Parse incoming JSON request bodies
 app.use(express.json());
 
