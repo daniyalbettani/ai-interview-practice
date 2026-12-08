@@ -11,6 +11,41 @@ export interface AuthPayload {
   user: User;
 }
 
+// Describes whether an interview answer was typed or spoken
+export type AnsweredBy = "text" | "voice";
+
+// Describes the lifecycle status of an interview session
+export type InterviewStatus = "in-progress" | "completed";
+
+// Describes one question, user answer, and AI evaluation inside an interview
+export interface Question {
+  question: string;
+  answer?: string;
+  answeredBy?: AnsweredBy;
+  score?: number;
+  feedback?: string;
+}
+
+// Describes a full interview session returned by the backend
+export interface Interview {
+  _id: string;
+  user: string;
+  role: string;
+  level: string;
+  questions: Question[];
+  totalScore: number;
+  summary?: string;
+  status: InterviewStatus;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// Describes the form values sent to POST /api/interviews/start
+export interface StartInterviewInput {
+  role: string;
+  level: string;
+}
+
 // Describes the standard JSON wrapper returned by the backend ApiResponse class
 export interface ApiResponse<T> {
   statusCode: number;

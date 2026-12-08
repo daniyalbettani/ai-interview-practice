@@ -4,6 +4,7 @@ import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import { connectDB } from "./config/db";
 import authRoutes from "./routes/authRoutes";
+import interviewRoutes from "./routes/interviewRoutes";
 import { ApiError } from "./utils/ApiError";
 
 // Load variables from server/.env regardless of the working directory
@@ -14,6 +15,8 @@ const port = process.env.PORT || "5000";
 const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 const mongoUri = process.env.MONGO_URI;
 const jwtSecret = process.env.JWT_SECRET;
+const geminiApiKey = process.env.GEMINI_API_KEY;
+const geminiModel = process.env.GEMINI_MODEL;
 
 if (!mongoUri) {
   console.error("Missing required environment variable: MONGO_URI");
@@ -22,6 +25,16 @@ if (!mongoUri) {
 
 if (!jwtSecret) {
   console.error("Missing required environment variable: JWT_SECRET");
+  process.exit(1);
+}
+
+if (!geminiApiKey) {
+  console.error("Missing required environment variable: GEMINI_API_KEY");
+  process.exit(1);
+}
+
+if (!geminiModel) {
+  console.error("Missing required environment variable: GEMINI_MODEL");
   process.exit(1);
 }
 
@@ -39,6 +52,9 @@ app.get("/", (_req: Request, res: Response): void => {
 
 // Auth routes (register and login)
 app.use("/api/auth", authRoutes);
+
+// Protected interview routes
+app.use("/api/interviews", interviewRoutes);
 
 // Global error-handling middleware so ApiError instances return consistent JSON
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction): void => {

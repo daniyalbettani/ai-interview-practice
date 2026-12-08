@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import Dashboard from "./pages/Dashboard";
+import InterviewPage from "./pages/InterviewPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
@@ -23,6 +24,14 @@ function App(): ReactElement {
               element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/interview/:id"
+              element={
+                <ProtectedRoute>
+                  <InterviewPage />
                 </ProtectedRoute>
               }
             />
