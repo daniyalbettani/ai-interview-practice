@@ -12,7 +12,8 @@ dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 // Read environment variables in one place so missing config fails fast at startup
 const port = process.env.PORT || "5000";
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+// Strip any trailing slash so CORS matches the browser's Origin header exactly
+const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
 const mongoUri = process.env.MONGO_URI;
 const jwtSecret = process.env.JWT_SECRET;
 const geminiApiKey = process.env.GEMINI_API_KEY;
