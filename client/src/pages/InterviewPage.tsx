@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import api, { getApiErrorMessage } from "../api/axios";
 import AnswerBox from "../components/AnswerBox";
 import FeedbackCard from "../components/FeedbackCard";
 import QuestionCard from "../components/QuestionCard";
+import { useTextToSpeech } from "../hooks/useTextToSpeech";
 import type { AnsweredBy, ApiResponse, Interview, SubmitAnswerInput } from "../types";
 
 // Describes the optional router state passed when navigating from Dashboard
@@ -23,6 +24,26 @@ function InterviewPage(): ReactElement {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isFinishing, setIsFinishing] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+
+  const { speak, stop, isMuted, toggleMute } = useTextToSpeech();
+
+  const currentQuestionText =
+    interview && interview.questions.length > 0
+      ? interview.questions[interview.questions.length - 1].question
+      : "";
+  const isInterviewWaitingForAnswer =
+    Boolean(interview && interview.questions.length > 0) &&
+    !(
+      interview?.questions.length === 5 &&
+      interview.questions[interview.questions.length - 1].answer !== undefined
+    );
+
+  // Read each newly loaded question aloud automatically (unless muted)
+  useEffect(() => {
+    if (isInterviewWaitingForAnswer && currentQuestionText) {
+      speak(currentQuestionText);
+    }
+  }, [currentQuestionText, isInterviewWaitingForAnswer, speak]);
 
   if (!interview || interview.questions.length === 0) {
     return (
@@ -55,6 +76,7 @@ function InterviewPage(): ReactElement {
     lastAnsweredIndex >= 0 ? interview.questions[lastAnsweredIndex] : undefined;
 
   const handleSubmitAnswer = (answer: string, answeredBy: AnsweredBy): void => {
+    stop();
     setError("");
     setIsSubmitting(true);
 
@@ -77,6 +99,7 @@ function InterviewPage(): ReactElement {
   };
 
   const handleFinishInterview = (): void => {
+    stop();
     setError("");
     setIsFinishing(true);
 
@@ -128,6 +151,27 @@ function InterviewPage(): ReactElement {
         </section>
       ) : (
         <>
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => speak(latestQuestion.question)}
+              disabled={isMuted}
+              className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              Replay Question
+            </button>
+            <button
+              type="button"
+              onClick={toggleMute}
+              className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                isMuted
+                  ? "border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
+                  : "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+              }`}
+            >
+              {isMuted ? "Unmute Voice" : "Mute Voice"}
+            </button>
+          </div>
           <QuestionCard
             questionNumber={lastIndex + 1}
             totalQuestions={5}
