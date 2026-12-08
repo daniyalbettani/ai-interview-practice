@@ -1,7 +1,21 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import type { ApiErrorResponse } from "../types";
 
-const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const rawApiUrl = (import.meta.env.VITE_API_URL ?? "").trim().replace(/^["']|["']$/g, "");
+
+// Ensure VITE_API_URL always has a protocol so Axios never throws "Invalid URL"
+const normalizeBaseUrl = (value: string): string => {
+  if (!value) {
+    return "http://localhost:5000/api";
+  }
+  const withProtocol =
+    value.startsWith("http://") || value.startsWith("https://") || value.startsWith("/")
+      ? value
+      : `https://${value}`;
+  return withProtocol.replace(/\/+$/, "");
+};
+
+const baseURL = normalizeBaseUrl(rawApiUrl);
 
 // Shared Axios instance so every API call uses the same base URL and auth header
 const api = axios.create({
