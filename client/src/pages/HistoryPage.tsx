@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { Link, useParams } from "react-router-dom";
 import api, { getApiErrorMessage } from "../api/axios";
+import ErrorAlert from "../components/ErrorAlert";
+import Spinner from "../components/Spinner";
 import type { ApiResponse, Interview } from "../types";
 
 // Formats MongoDB ISO date strings into a readable local date
@@ -61,9 +63,9 @@ function HistoryPage(): ReactElement {
 
   if (isLoading) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-12">
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-400">
-          Loading...
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-300 shadow-xl">
+          <Spinner label={id ? "Loading interview details..." : "Loading interview history..."} />
         </section>
       </main>
     );
@@ -71,10 +73,8 @@ function HistoryPage(): ReactElement {
 
   if (error) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-12 space-y-4">
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-          {error}
-        </div>
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:py-12 space-y-4">
+        <ErrorAlert message={error} />
         {id && (
           <Link
             to="/history"

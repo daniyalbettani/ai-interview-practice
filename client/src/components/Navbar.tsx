@@ -14,18 +14,18 @@ function Navbar(): ReactElement {
 
   return (
     <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur">
-      <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link
           to={isAuthenticated ? "/dashboard" : "/"}
-          className="text-lg font-bold tracking-tight text-white hover:text-indigo-300 transition-colors"
+          className="text-base sm:text-lg font-bold tracking-tight text-white hover:text-indigo-300 transition-colors"
         >
           AI Interview Practice
         </Link>
 
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-sm">
           {isAuthenticated && user ? (
             <>
-              <span className="text-slate-300">Hi, {user.name}</span>
+              <span className="hidden sm:inline text-slate-300">Hi, {user.name}</span>
               <Link
                 to="/dashboard"
                 className="text-slate-300 hover:text-white transition-colors"

@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import api, { getApiErrorMessage } from "../api/axios";
+import ErrorAlert from "../components/ErrorAlert";
+import Spinner from "../components/Spinner";
 import { useAuth } from "../context/AuthContext";
 import type { ApiResponse, AuthPayload, RegisterInput } from "../types";
 
@@ -44,16 +46,16 @@ function Register(): ReactElement {
   };
 
   return (
-    <main className="flex min-h-[calc(100vh-57px)] items-center justify-center px-4 py-12">
-      <section className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/70 p-8 shadow-xl">
+    <main className="flex min-h-[calc(100vh-57px)] items-center justify-center px-4 py-8 sm:py-12">
+      <section className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8 shadow-xl">
         <h1 className="text-2xl font-bold text-white">Create an account</h1>
         <p className="mt-1 text-sm text-slate-400">
           Sign up to start practising interviews with AI.
         </p>
 
         {error && (
-          <div className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">
-            {error}
+          <div className="mt-4">
+            <ErrorAlert message={error} />
           </div>
         )}
 
@@ -107,9 +109,9 @@ function Register(): ReactElement {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors cursor-pointer"
+            className="flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors cursor-pointer"
           >
-            {isSubmitting ? "Creating account..." : "Register"}
+            {isSubmitting ? <Spinner size="sm" label="Creating account..." /> : "Register"}
           </button>
         </form>
 

@@ -17,12 +17,15 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig): InternalAxios
   return config;
 });
 
-// Extracts a readable message from an Axios or unknown error
+// Extracts a friendly, readable message from an Axios or unknown error
 export const getApiErrorMessage = (error: unknown, fallback = "Something went wrong"): string => {
   if (error instanceof AxiosError) {
     const data = error.response?.data as Partial<ApiErrorResponse> | undefined;
     if (data && typeof data.message === "string" && data.message.trim()) {
       return data.message;
+    }
+    if (!error.response) {
+      return "Cannot reach the server right now. Please check your connection or try again in a moment.";
     }
     if (error.message) {
       return error.message;

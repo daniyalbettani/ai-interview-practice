@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useSpeechToText } from "../hooks/useSpeechToText";
 import type { AnsweredBy } from "../types";
+import Spinner from "./Spinner";
 
 // Describes the props accepted by the AnswerBox component
 interface AnswerBoxProps {
@@ -114,7 +115,7 @@ function AnswerBox({ onSubmit, isSubmitting }: AnswerBoxProps): ReactElement {
         className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none disabled:opacity-60"
       />
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <p className="text-xs text-slate-400">
           {answeredBy === "voice"
             ? "Voice input detected (you can edit before submitting)."
@@ -123,9 +124,9 @@ function AnswerBox({ onSubmit, isSubmitting }: AnswerBoxProps): ReactElement {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors cursor-pointer"
+          className="inline-flex w-full sm:w-auto items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors cursor-pointer"
         >
-          {isSubmitting ? "Evaluating..." : "Submit Answer"}
+          {isSubmitting ? <Spinner size="sm" label="Evaluating..." /> : "Submit Answer"}
         </button>
       </div>
     </form>

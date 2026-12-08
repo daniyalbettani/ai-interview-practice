@@ -3,8 +3,10 @@ import type { ReactElement } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import api, { getApiErrorMessage } from "../api/axios";
 import AnswerBox from "../components/AnswerBox";
+import ErrorAlert from "../components/ErrorAlert";
 import FeedbackCard from "../components/FeedbackCard";
 import QuestionCard from "../components/QuestionCard";
+import Spinner from "../components/Spinner";
 import { useTextToSpeech } from "../hooks/useTextToSpeech";
 import type { AnsweredBy, ApiResponse, Interview, SubmitAnswerInput } from "../types";
 
@@ -13,7 +15,7 @@ interface InterviewLocationState {
   interview?: Interview;
 }
 
-// Displays the active interview session: current question, answer box, and latest feedback
+// Displays the active interview session: current question, voice controls, answer box, and latest feedback
 function InterviewPage(): ReactElement {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
@@ -21,11 +23,34 @@ function InterviewPage(): ReactElement {
   const state = (location.state as InterviewLocationState | null) ?? null;
 
   const [interview, setInterview] = useState<Interview | undefined>(state?.interview);
+  const [isLoading, setIsLoading] = useState<boolean>(!state?.interview && Boolean(id));
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isFinishing, setIsFinishing] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
   const { speak, stop, isMuted, toggleMute } = useTextToSpeech();
+
+  // Fetch the interview from the server if the user refreshes /interview/:id directly
+  useEffect(() => {
+    if (interview || !id) {
+      return;
+    }
+
+    setIsLoading(true);
+    setError("");
+
+    api
+      .get<ApiResponse<Interview>>(`/interviews/${id}`)
+      .then((response) => {
+        setInterview(response.data.data);
+      })
+      .catch((err: unknown) => {
+        setError(getApiErrorMessage(err, "Could not load this interview"));
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, [id, interview]);
 
   const currentQuestionText =
     interview && interview.questions.length > 0
@@ -45,10 +70,21 @@ function InterviewPage(): ReactElement {
     }
   }, [currentQuestionText, isInterviewWaitingForAnswer, speak]);
 
+  if (isLoading) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-300 shadow-xl">
+          <Spinner label="Loading interview..." />
+        </section>
+      </main>
+    );
+  }
+
   if (!interview || interview.questions.length === 0) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-12">
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center shadow-xl">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12 space-y-4">
+        {error && <ErrorAlert message={error} />}
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8 text-center shadow-xl">
           <h1 className="text-xl font-bold text-white">No active interview loaded</h1>
           <p className="mt-2 text-sm text-slate-400">
             Start a new interview from your Dashboard to see the first question.
@@ -117,12 +153,8 @@ function InterviewPage(): ReactElement {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12 space-y-6">
-      {error && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">
-          {error}
-        </div>
-      )}
+    <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12 space-y-6">
+      {error && <ErrorAlert message={error} />}
 
       {lastAnsweredQuestion &&
         lastAnsweredQuestion.score !== undefined &&
@@ -135,7 +167,7 @@ function InterviewPage(): ReactElement {
         )}
 
       {allFiveAnswered ? (
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center shadow-xl">
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8 text-center shadow-xl">
           <h2 className="text-xl font-bold text-white">All 5 questions answered!</h2>
           <p className="mt-2 text-sm text-slate-300">
             Click below to calculate your final score out of 50 and generate your AI summary.
@@ -144,14 +176,18 @@ function InterviewPage(): ReactElement {
             type="button"
             onClick={handleFinishInterview}
             disabled={isFinishing}
-            className="mt-6 rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors cursor-pointer"
+            className="mt-6 inline-flex w-full sm:w-auto items-center justify-center rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors cursor-pointer"
           >
-            {isFinishing ? "Generating your summary..." : "Finish Interview & View Results"}
+            {isFinishing ? (
+              <Spinner size="sm" label="Generating your summary..." />
+            ) : (
+              "Finish Interview & View Results"
+            )}
           </button>
         </section>
       ) : (
         <>
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => speak(latestQuestion.question)}

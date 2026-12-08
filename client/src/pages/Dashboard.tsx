@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import api, { getApiErrorMessage } from "../api/axios";
+import ErrorAlert from "../components/ErrorAlert";
+import Spinner from "../components/Spinner";
 import { useAuth } from "../context/AuthContext";
 import type { ApiResponse, Interview, StartInterviewInput } from "../types";
 
@@ -47,21 +49,21 @@ function Dashboard(): ReactElement {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 shadow-xl">
+    <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8 shadow-xl">
         <span className="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
           Ready to Practise
         </span>
-        <h1 className="mt-4 text-3xl font-bold text-white">
+        <h1 className="mt-4 text-2xl sm:text-3xl font-bold text-white">
           Welcome, {user?.name ?? "Candidate"}
         </h1>
-        <p className="mt-2 text-slate-300">
+        <p className="mt-2 text-sm sm:text-base text-slate-300">
           Choose your target role and experience level to begin a 5-question AI mock interview.
         </p>
 
         {error && (
-          <div className="mt-5 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">
-            {error}
+          <div className="mt-5">
+            <ErrorAlert message={error} />
           </div>
         )}
 
@@ -105,9 +107,13 @@ function Dashboard(): ReactElement {
           <button
             type="submit"
             disabled={isStarting}
-            className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors cursor-pointer"
+            className="flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors cursor-pointer"
           >
-            {isStarting ? "Generating your first question..." : "Start Interview"}
+            {isStarting ? (
+              <Spinner size="sm" label="Generating your first question..." />
+            ) : (
+              "Start Interview"
+            )}
           </button>
         </form>
       </section>
