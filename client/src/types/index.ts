@@ -46,6 +46,12 @@ export interface StartInterviewInput {
   level: string;
 }
 
+// Describes the payload sent to POST /api/interviews/:id/answer
+export interface SubmitAnswerInput {
+  answer: string;
+  answeredBy: AnsweredBy;
+}
+
 // Describes the standard JSON wrapper returned by the backend ApiResponse class
 export interface ApiResponse<T> {
   statusCode: number;

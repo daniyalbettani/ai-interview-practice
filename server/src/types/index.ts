@@ -58,9 +58,26 @@ export interface StartInterviewBody {
   level: string;
 }
 
+// Describes the expected request body when submitting an answer to a question
+export interface SubmitAnswerBody {
+  answer: string;
+  answeredBy: AnsweredBy;
+}
+
 // Describes the JSON shape returned by aiService.generateQuestion
 export interface GeneratedQuestionResult {
   question: string;
+}
+
+// Describes the JSON shape returned by aiService.evaluateAnswer
+export interface EvaluateAnswerResult {
+  score: number;
+  feedback: string;
+}
+
+// Describes the JSON shape returned by aiService.generateSummary
+export interface GeneratedSummaryResult {
+  summary: string;
 }
 
 // Describes the safe user data returned to the client (never includes the password)

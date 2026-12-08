@@ -32,6 +32,12 @@ function Navbar(): ReactElement {
               >
                 Dashboard
               </Link>
+              <Link
+                to="/history"
+                className="text-slate-300 hover:text-white transition-colors"
+              >
+                History
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}

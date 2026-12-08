@@ -4,9 +4,11 @@ import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import Dashboard from "./pages/Dashboard";
+import HistoryPage from "./pages/HistoryPage";
 import InterviewPage from "./pages/InterviewPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ResultPage from "./pages/ResultPage";
 
 // Main app component setting up auth state, navigation bar, and routes
 function App(): ReactElement {
@@ -32,6 +34,30 @@ function App(): ReactElement {
               element={
                 <ProtectedRoute>
                   <InterviewPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/result/:id"
+              element={
+                <ProtectedRoute>
+                  <ResultPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/history"
+              element={
+                <ProtectedRoute>
+                  <HistoryPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/history/:id"
+              element={
+                <ProtectedRoute>
+                  <HistoryPage />
                 </ProtectedRoute>
               }
             />
