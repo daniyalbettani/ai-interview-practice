@@ -6,7 +6,7 @@ const rawApiUrl = (import.meta.env.VITE_API_URL ?? "").trim().replace(/^["']|["'
 // Ensure VITE_API_URL always has a protocol so Axios never throws "Invalid URL"
 const normalizeBaseUrl = (value: string): string => {
   if (!value) {
-    return "http://localhost:5000/api";
+    return "http://localhost:5000";
   }
   const withProtocol =
     value.startsWith("http://") || value.startsWith("https://") || value.startsWith("/")
